@@ -11,6 +11,7 @@ from ..schemas.analysis import (
 )
 from ..schemas.graph import ArchitectureGraph
 from ..parser.mermaid_parser import MermaidParser
+from ..parser.json_parser import JSONTopologyParser
 from ..graph_engine.analyzer import ArchitectureGraphEngine
 
 router = APIRouter(prefix="/api/v1/architecture", tags=["Architecture Analysis"])
@@ -21,10 +22,8 @@ def _parse_input_to_graph(mermaid_code: str | None, json_data: dict | None) -> A
     if mermaid_code and mermaid_code.strip():
         return MermaidParser.parse(mermaid_code)
     elif json_data:
-        try:
-            return ArchitectureGraph(**json_data)
-        except Exception as e:
-            raise ValueError(f"Invalid JSON architecture structure: {e}")
+        # Supports JSONTopologyParser validation and normalized conversion
+        return JSONTopologyParser.parse(json_data)
     else:
         raise ValueError("Either 'mermaid_code' or 'json_data' must be provided.")
 

@@ -1,9 +1,18 @@
-# ArchLens Backend Core Dependencies (Phase 1)
+# ArchLens Backend Dependencies (Phases 1-4)
 fastapi>=0.111.0
 uvicorn[standard]>=0.30.0
 pydantic>=2.7.0
+pydantic-settings>=2.0.0
 networkx>=3.2.1
 python-dotenv>=1.0.1
+PyYAML>=6.0.0
+numpy>=1.26.0
+
+# Phase 4: Vector Store & Local Pretrained Embeddings
+chromadb>=1.5.0
+fastembed>=0.9.0
+huggingface-hub>=0.24.0
+onnxruntime>=1.18.0
 
 # Testing
 pytest>=8.0.0

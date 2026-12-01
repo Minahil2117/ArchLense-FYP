@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { LayoutDashboard, FileCode2, History, Cpu } from "lucide-react";
+import { LayoutDashboard, FileCode2, History, Cpu, BookOpen } from "lucide-react";
 
 interface SidebarProps {
   currentTab: string;
@@ -11,6 +11,7 @@ interface SidebarProps {
 export function Sidebar({ currentTab, onSelectTab }: SidebarProps) {
   const navItems = [
     { id: "editor", label: "Architecture Studio", icon: FileCode2 },
+    { id: "rag_knowledge", label: "RAG Knowledge Base", icon: BookOpen },
     { id: "dashboard", label: "SaaS Dashboard", icon: LayoutDashboard },
     { id: "history", label: "Review History", icon: History },
   ];
@@ -27,7 +28,7 @@ export function Sidebar({ currentTab, onSelectTab }: SidebarProps) {
             <h1 className="text-base font-bold text-white tracking-tight flex items-center gap-1.5">
               ArchLens
               <span className="text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-1.5 py-0.5 rounded">
-                v0.1.0
+                v0.4.0
               </span>
             </h1>
             <p className="text-xs text-slate-400">Microservices Reviewer</p>

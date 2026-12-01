@@ -109,3 +109,48 @@ export interface AnalyzeResponse {
   rule_metadata?: RuleExecutionMetadata[];
   error?: string | null;
 }
+
+export interface RAGEvidenceItem {
+  chunk_id: string;
+  content: string;
+  title: string;
+  organization: string;
+  source_url: string;
+  category: string;
+  topic: string;
+  section: string;
+  similarity_score: number;
+  distance: number;
+}
+
+export interface RAGFindingResponse {
+  rule_id: string;
+  rule_title?: string;
+  total_results: number;
+  evidence: RAGEvidenceItem[];
+}
+
+export interface RAGQueryResponse {
+  query: string;
+  total_results: number;
+  results: RAGEvidenceItem[];
+}
+
+export interface RAGHealthResponse {
+  status: string;
+  embedding_model: string;
+  embedding_dimension: number;
+  chroma_collection: string;
+  chroma_persist_dir: string;
+  total_chunks: number;
+  total_documents: number;
+  categories: Record<string, number>;
+}
+
+export interface RAGStatsResponse {
+  collection_name: string;
+  persist_directory: string;
+  total_chunks: number;
+  total_documents: number;
+  categories: Record<string, number>;
+}

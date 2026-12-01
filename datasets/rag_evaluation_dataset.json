@@ -1,0 +1,112 @@
+{
+  "dataset_version": "1.0.0",
+  "description": "Evaluation benchmark for ArchLens Phase 4 RAG semantic retrieval (Precision@K, Recall@K, MRR).",
+  "k": 3,
+  "queries": [
+    {
+      "id": "RAG-EVAL-01",
+      "query": "Multiple microservices share a single SQL database schema causing tight coupling",
+      "expected_category": "microservices",
+      "relevant_doc_ids": ["database_per_service"],
+      "expected_behavior": "Should retrieve Database-per-Service Pattern and Shared Database Anti-Pattern."
+    },
+    {
+      "id": "RAG-EVAL-02",
+      "query": "Two services call each other in a directed cycle causing deadlocks",
+      "expected_category": "microservices",
+      "relevant_doc_ids": ["circular_dependencies"],
+      "expected_behavior": "Should retrieve Circular Dependencies remediation via DIP and event broker."
+    },
+    {
+      "id": "RAG-EVAL-03",
+      "query": "Excessive fan-out and afferent coupling creating a distributed monolith",
+      "expected_category": "microservices",
+      "relevant_doc_ids": ["service_coupling_and_boundaries"],
+      "expected_behavior": "Should retrieve Microservice Coupling, Cohesion, and Boundary Design."
+    },
+    {
+      "id": "RAG-EVAL-04",
+      "query": "Distributed transaction consistency across services without two-phase commit",
+      "expected_category": "microservices",
+      "relevant_doc_ids": ["saga_and_distributed_transactions"],
+      "expected_behavior": "Should retrieve Distributed Transactions and the Saga Pattern."
+    },
+    {
+      "id": "RAG-EVAL-05",
+      "query": "Prevent cascading failures when downstream microservice is unresponsive using fail-fast",
+      "expected_category": "microservices",
+      "relevant_doc_ids": ["circuit_breaker_and_resilience"],
+      "expected_behavior": "Should retrieve Circuit Breaker Pattern and Transient Fault Handling."
+    },
+    {
+      "id": "RAG-EVAL-06",
+      "query": "Single entry point reverse proxy routing and container service discovery",
+      "expected_category": "microservices",
+      "relevant_doc_ids": ["api_gateway_and_service_discovery"],
+      "expected_behavior": "Should retrieve API Gateway Pattern and Service Discovery."
+    },
+    {
+      "id": "RAG-EVAL-07",
+      "query": "Broken object level authorization BOLA JWT validation and API security",
+      "expected_category": "security",
+      "relevant_doc_ids": ["owasp_microservices_security"],
+      "expected_behavior": "Should retrieve OWASP API Security Principles and Zero-Trust Architecture."
+    },
+    {
+      "id": "RAG-EVAL-08",
+      "query": "Encrypt east-west inter-service traffic with mTLS and rotate HashiCorp Vault secrets",
+      "expected_category": "security",
+      "relevant_doc_ids": ["service_to_service_auth_and_secrets"],
+      "expected_behavior": "Should retrieve Service-to-Service Authentication and Secrets Management."
+    },
+    {
+      "id": "RAG-EVAL-09",
+      "query": "Kubernetes pod network policies default deny micro-segmentation and schema validation",
+      "expected_category": "security",
+      "relevant_doc_ids": ["input_validation_and_network_security"],
+      "expected_behavior": "Should retrieve API Input Validation and Kubernetes Network Security."
+    },
+    {
+      "id": "RAG-EVAL-10",
+      "query": "Eliminate single point of failure with Multi-AZ failover and quorum message brokers",
+      "expected_category": "scalability",
+      "relevant_doc_ids": ["single_point_of_failure"],
+      "expected_behavior": "Should retrieve SPOF Prevention and High Availability Architecture."
+    },
+    {
+      "id": "RAG-EVAL-11",
+      "query": "Long synchronous HTTP call chains compounding latency and starving thread pools",
+      "expected_category": "scalability",
+      "relevant_doc_ids": ["sync_chains_and_async_inversion"],
+      "expected_behavior": "Should retrieve Synchronous Dependency Chains and Asynchronous Inversion."
+    },
+    {
+      "id": "RAG-EVAL-12",
+      "query": "Redis cache-aside lazy loading TTL invalidation and thundering herd lock",
+      "expected_category": "scalability",
+      "relevant_doc_ids": ["caching_and_load_leveling"],
+      "expected_behavior": "Should retrieve Distributed Caching and Load Leveling."
+    },
+    {
+      "id": "RAG-EVAL-13",
+      "query": "Object storage cross-region replication S3 and CloudFront CDN edge caching",
+      "expected_category": "scalability",
+      "relevant_doc_ids": ["storage_redundancy_and_cdn"],
+      "expected_behavior": "Should retrieve Storage Redundancy, Replication, and CDN Caching."
+    },
+    {
+      "id": "RAG-EVAL-14",
+      "query": "OpenTelemetry distributed tracing structured JSON logs and cloud cost right-sizing",
+      "expected_category": "cost_and_maintenance",
+      "relevant_doc_ids": ["cloud_cost_and_observability"],
+      "expected_behavior": "Should retrieve Cloud Cost Optimization and Observability."
+    },
+    {
+      "id": "RAG-EVAL-15",
+      "query": "Decommission unintegrated orphan services with zero incoming or outgoing traffic",
+      "expected_category": "cost_and_maintenance",
+      "relevant_doc_ids": ["isolated_and_orphan_services"],
+      "expected_behavior": "Should retrieve Detecting and Managing Isolated and Orphan Microservices."
+    }
+  ]
+}

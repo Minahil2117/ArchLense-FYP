@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/flowGraph.test.ts"
+    "test": "tsx --test tests/flowGraph.test.ts tests/ragEvidence.test.ts"
   },
   "dependencies": {
     "@xyflow/react": "^13.0.2",

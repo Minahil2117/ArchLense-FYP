@@ -39,13 +39,15 @@ backend/.venv/
 backend/venv/
 
 # Python packaging & distribution
-build/
-dist/
+/build/
+/dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
+backend/lib/
+backend/lib64/
 parts/
 sdist/
 var/
@@ -84,13 +86,19 @@ frontend/out/
 .vercel/
 
 # ------------------------------------------------------------------------------
-# 4. Local Vector Stores & Temporary Databases (Phase 4+)
+# 4. Local Vector Stores, Model Caches & Temporary Databases (Phase 4+)
 # ------------------------------------------------------------------------------
 *.sqlite3
 *.db
+*.onnx
 backend/data/chromadb/
+backend/.chroma_db/
+.chroma_db/
 chroma_db/
 .chroma/
+.cache/
+backend/.cache/
+models--*/
 
 # ------------------------------------------------------------------------------
 # 5. Operating System & Editor Artifacts

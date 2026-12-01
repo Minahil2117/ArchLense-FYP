@@ -3,13 +3,15 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111.0-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black.svg?logo=next.js&logoColor=white)](https://nextjs.org)
 [![React Flow](https://img.shields.io/badge/React_Flow-13.0.2-ff0072.svg?logo=react&logoColor=white)](https://reactflow.dev)
+[![ChromaDB](https://img.shields.io/badge/ChromaDB-1.5.9-orange.svg)](https://www.trychroma.com/)
 [![NetworkX](https://img.shields.io/badge/NetworkX-3.2.1-blue.svg)](https://networkx.org)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](https://python.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Tests](https://img.shields.io/badge/Tests-25%20Passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-46%20Passed-brightgreen.svg)]()
+[![RAG Recall@3](https://img.shields.io/badge/RAG_Recall@3-100%25-success.svg)]()
 [![Benchmark Recall](https://img.shields.io/badge/Benchmark_Recall-100%25-success.svg)]()
 
-> **ArchLens** is an automated architecture review platform for distributed cloud-native microservices topologies. It transforms visual Mermaid.js flowcharts and structured JSON architectures into a mathematical property graph, executes a deterministic architectural smell engine, and renders an interactive React Flow graph with real-time finding highlighting.
+> **ArchLens** is an AI-assisted architecture review platform for distributed cloud-native microservices topologies. It transforms visual Mermaid.js flowcharts and structured JSON topologies into a mathematical property graph, executes a deterministic architectural smell engine, grounds findings with semantic RAG knowledge retrieval (`ChromaDB` + `BAAI/bge-small-en-v1.5`), and renders an interactive React Flow graph with real-time finding highlighting.
 
 ---
 
@@ -91,36 +93,31 @@ ArchLens replaces subjective or hallucinated reviews with a **deterministic, gra
 ## 5. System Architecture
 
 ```text
-┌────────────────────────────────────────────────────────────────────────┐
-│               Client Presentation Layer (Next.js 16 + React 19)        │
-│  ┌────────────────────┐   ┌────────────────────────┐   ┌────────────┐  │
-│  │ Mermaid Editor     │   │ Interactive React Flow │   │ Findings   │  │
-│  │ (Debounced AST)    │   │ Canvas (@xyflow/react) │   │ Panel      │  │
-│  └─────────┬──────────┘   └───────────▲────────────┘   └─────▲──────┘  │
-└────────────┼──────────────────────────┼──────────────────────┼─────────┘
-             │ HTTP (JSON)              │ Component Highlight  │ Results
-┌────────────▼──────────────────────────┴──────────────────────┴─────────┐
-│                    API Gateway & Routing (FastAPI)                     │
-│    POST /api/v1/architecture/parse    POST /api/v1/architecture/analyze │
-└────────────┬─────────────────────────────────────────────────┬─────────┘
-             │                                                 │
-┌────────────▼──────────────────────┐         ┌────────────────▼─────────┐
-│   Mermaid Regex & AST Parser      │         │ NetworkX Graph Builder   │
-│   (Tokenization & Classification) │────────►│ MultiDiGraph G = (V, E)  │
-└───────────────────────────────────┘         └────────────────┬─────────┘
-                                                               │
-                                              ┌────────────────▼─────────┐
-                                              │ Deterministic Rule Engine│
-                                              │ (AP-01 through AP-12)    │
-                                              └────────────────┬─────────┘
-                                                               │
-                                              ┌────────────────▼─────────┐
-                                              │ Severity & Health Policy │
-                                              │ (Score: 0–100, Penalties)│
-                                              └──────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────┐
+│                Client Presentation Layer (Next.js 16 + React 19)           │
+│  ┌──────────────────┐   ┌───────────────────────┐   ┌───────────────────┐  │
+│  │ Mermaid & JSON   │   │ Interactive React Flow│   │ Findings & RAG    │  │
+│  │ Topology Editor  │   │ Canvas (@xyflow/react)│   │ Evidence Explorer │  │
+│  └────────┬─────────┘   └──────────▲────────────┘   └─────────▲─────────┘  │
+└───────────┼────────────────────────┼──────────────────────────┼────────────┘
+            │ REST (JSON)            │ Graph & Highlights       │ Evidence
+┌───────────▼────────────────────────┴──────────────────────────┴────────────┐
+│                        API Gateway & Routing (FastAPI)                     │
+│  POST /api/v1/architecture/{parse,analyze}  │  /api/rag/{health,query,...} │
+└───────────┬──────────────────────────────────────────┬─────────────────────┘
+            │                                          │
+┌───────────▼──────────────────────┐       ┌───────────▼─────────────────────┐
+│ Mermaid & JSON Topology Parsers  │       │ Phase 4 Vector RAG Pipeline     │
+│ (AST, Schema & Reference Checks) │       │ - RetrievalService              │
+└───────────┬──────────────────────┘       │ - FindingMapper (AP-01..AP-12)  │
+            │                              │ - BAAI/bge-small-en-v1.5 (384d) │
+┌───────────▼──────────────────────┐       │ - ChromaDB Persistent Store     │
+│ NetworkX MultiDiGraph Engine     │       └─────────────────────────────────┘
+│ & Deterministic Rules (AP-01..12)│
+└──────────────────────────────────┘
 ```
 
-For complete technical diagrams and module specifications, see [docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md).
+For complete technical diagrams and Phase 4 specifications, see [docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) and [docs/PHASE_4_RAG_IMPLEMENTATION.md](docs/PHASE_4_RAG_IMPLEMENTATION.md).
 
 ---
 
@@ -136,13 +133,15 @@ For complete technical diagrams and module specifications, see [docs/PROJECT_ARC
 - **Fallback Diagram Engine:** Mermaid.js 12.3.0
 - **Testing:** `tsx` + Node.js native test runner
 
-### Backend
-- **Framework:** FastAPI 0.111.0
-- **ASGI Server:** Uvicorn 0.30.0
-- **Language:** Python 3.10+ (tested on Python 3.10–3.13)
-- **Graph Theory Engine:** NetworkX 3.2.1
-- **Data Validation:** Pydantic 2.7.0+
-- **Testing:** Pytest 8.0+, HTTPX 0.27.0
+### Backend & RAG Vector Layer
+- **Framework:** FastAPI 0.111.0+
+- **ASGI Server:** Uvicorn 0.30.0+
+- **Language:** Python 3.10+ (tested on Python 3.13.2)
+- **Graph Theory Engine:** NetworkX 3.2.1+
+- **Vector Database:** ChromaDB 1.5.9 (persistent local HNSW Cosine index)
+- **Embedding Model:** `BAAI/bge-small-en-v1.5` (384-dimensional, FastEmbed ONNX runtime)
+- **Data Validation:** Pydantic 2.7.0+ & `pydantic-settings`
+- **Testing:** Pytest 9.2.0, HTTPX 0.28.1
 
 ---
 
@@ -200,13 +199,14 @@ Built using **`@xyflow/react`**, the visualization subsystem provides:
 
 ## 11. RAG Knowledge Base (Implementation Status)
 
-- **Status:** **PLANNED (Phase 4)** — *Not yet implemented in current codebase.*
-- **Planned Scope:**
-  - Embeddings: Sentence-Transformers (`BAAI/bge-small-en-v1.5`, 384 dimensions).
-  - Vector Store: Local embedded ChromaDB (`backend/data/chromadb`).
-  - Corpus: Curated guidelines from AWS Well-Architected Framework (Reliability, Security, Performance Efficiency), Microsoft Azure Architecture Center, and canonical microservices patterns.
-  - Objective: When a deterministic finding is detected, retrieve verified cloud engineering remediation blueprints with authoritative citations.
-  - Detailed blueprint: [docs/PHASE_4_IMPLEMENTATION_PLAN.md](docs/PHASE_4_IMPLEMENTATION_PLAN.md).
+- **Status:** **COMPLETED (Phase 4)** — *Active and integrated in backend and frontend.*
+- **Implemented Architecture:**
+  - **Curated Corpus (`backend/knowledge_base/`):** 17 markdown documents covering Microservices Architecture (6), Scalability & Reliability (5), Security (3), and Cost & Maintenance (3), attributed to AWS Well-Architected, Microsoft Azure Architecture Center, Google Cloud Architecture Framework, OWASP, CNCF, Kubernetes, and Martin Fowler.
+  - **Embeddings:** Local ONNX `BAAI/bge-small-en-v1.5` (384 dimensions, unit L2 normalized).
+  - **Vector Store:** Persistent local ChromaDB (`backend/.chroma_db`, excluded from Git) storing **80 deduplicated chunks** with section and source metadata.
+  - **Finding Grounding:** Every deterministic finding (`AP-01` through `AP-12`) maps cleanly to supporting architectural guidance via `/api/rag/analyze-finding` without altering rule severity or fabricating issues.
+  - **Phase 5 Interface Ready:** Exposes API-independent `RetrievalService` methods (`retrieve_for_category`, `retrieve_for_finding`, `format_evidence_for_context`) for upcoming LangGraph agents.
+  - Detailed documentation: [docs/PHASE_4_RAG_IMPLEMENTATION.md](docs/PHASE_4_RAG_IMPLEMENTATION.md).
 
 ---
 
@@ -230,13 +230,23 @@ ArchLens/
 ├── backend/
 │   ├── app/
 │   │   ├── api/
-│   │   │   └── routes.py         # REST endpoints: /parse, /analyze, /rules
+│   │   │   ├── routes.py         # REST endpoints: /parse, /analyze, /rules
+│   │   │   └── rag_routes.py     # RAG endpoints: /api/rag/{health,stats,query,analyze-finding,ingest}
 │   │   ├── graph_engine/
 │   │   │   ├── analyzer.py       # Graph analysis engine & statistics
 │   │   │   └── graph_builder.py  # NetworkX MultiDiGraph conversion
 │   │   ├── parser/
 │   │   │   ├── mermaid_parser.py # Deterministic Mermaid AST parser
+│   │   │   ├── json_parser.py    # Structured JSON topology validator & normalizer
 │   │   │   └── node_types.py     # Heuristic node classification
+│   │   ├── rag/                  # Phase 4 RAG Retrieval Engine
+│   │   │   ├── config.py         # Centralized ChromaDB, embedding & chunk settings
+│   │   │   ├── document_loader.py# Markdown/Text/PDF extraction & frontmatter parser
+│   │   │   ├── chunker.py        # Section-aware chunking with overlap & SHA-256 hash
+│   │   │   ├── embeddings.py     # BAAI/bge-small-en-v1.5 ONNX & fallback embeddings
+│   │   │   ├── vector_store.py   # Persistent ChromaDB client, upsert & search
+│   │   │   ├── finding_mapper.py # Deterministic rule ID -> semantic query mapping
+│   │   │   └── retrieval_service.py # Core RAG facade & incremental ingestion
 │   │   ├── rules/                # 10 deterministic rule modules
 │   │   │   ├── base.py           # BaseRule abstract class
 │   │   │   ├── registry.py       # RuleRegistry with execution profiling
@@ -245,15 +255,22 @@ ArchLens/
 │   │   ├── schemas/              # Pydantic schemas
 │   │   │   ├── analysis.py       # AnalyzeRequest, AnalyzeResponse, GraphStatistics
 │   │   │   ├── finding.py        # Finding, Severity, Status, Category schemas
-│   │   │   └── graph.py          # Node, Edge, ArchitectureGraph schemas
+│   │   │   ├── graph.py          # Node, Edge, ArchitectureGraph schemas
+│   │   │   └── rag.py            # RAG query, finding & health Pydantic contracts
 │   │   ├── scoring/
 │   │   │   └── severity_policy.py# Severity deduction weighting (0-100)
 │   │   └── main.py               # FastAPI entry point & CORS configuration
+│   ├── knowledge_base/           # 17 curated technical architecture documents (.md)
 │   ├── tests/
 │   │   ├── test_api.py           # API integration tests
 │   │   ├── test_graph_engine.py  # Graph construction & cycle tests
+│   │   ├── test_json_parser.py   # JSON topology schema & validation tests
 │   │   ├── test_parser.py        # Mermaid syntax parsing tests
+│   │   ├── test_rag.py           # RAG ingestion, ChromaDB & retrieval tests
 │   │   └── test_rules.py         # Unit tests for all 10 architectural rules
+│   ├── download_bge_model.py     # Standalone ONNX model downloader
+│   ├── ingest_knowledge.py       # Reproducible CLI knowledge ingestion runner
+│   ├── evaluate_rag_retrieval.py # Precision@K, Recall@K, MRR RAG evaluation script
 │   ├── evaluate_benchmark.py     # Evaluation runner across 24 benchmark cases
 │   ├── export_cases_to_ts.py     # Benchmark synchronization utility
 │   ├── verify_live_api.py        # Live end-to-end integration verifier
@@ -278,14 +295,17 @@ ArchLens/
 │   │   │   ├── FindingsPanel.tsx # Multi-filter findings list & telemetry
 │   │   │   ├── GraphMetrics.tsx  # Topology metrics cards
 │   │   │   ├── MermaidViewer.tsx # Static Mermaid SVG renderer
+│   │   │   ├── RAGEvidencePanel.tsx # Phase 4 RAG knowledge & evidence UI
 │   │   │   └── Sidebar.tsx       # Dark-mode navigation sidebar
 │   │   ├── lib/
-│   │   │   ├── api.ts            # Typed REST API client
-│   │   │   └── benchmarkCases.ts # 24 pre-loaded benchmark scenarios
+│   │   │   ├── api.ts            # Typed REST & RAG API client
+│   │   │   ├── benchmarkCases.ts # 24 pre-loaded benchmark scenarios
+│   │   │   └── ragUtils.ts       # RAG panel state, formatting & filter utilities
 │   │   └── types/
 │   │       └── architecture.ts   # Shared TypeScript type definitions
 │   ├── tests/
-│   │   └── flowGraph.test.ts     # Frontend unit tests (layout, conversion, highlight)
+│   │   ├── flowGraph.test.ts     # Frontend React Flow unit tests
+│   │   └── ragEvidence.test.ts   # Frontend RAG evidence panel unit tests
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── .env.example
@@ -293,6 +313,7 @@ ArchLens/
 │   ├── mermaid_cases/            # 24 individual Mermaid test files (.mmd)
 │   ├── archlens_benchmark_24_cases.json # Full benchmark suite with metadata
 │   ├── expected_findings.csv     # Ground-truth annotations for evaluation
+│   ├── rag_evaluation_dataset.json # 15-query RAG retrieval benchmark dataset
 │   └── README.md
 ├── docs/
 │   ├── PROJECT_ARCHITECTURE.md   # System architecture & technical specification
@@ -300,7 +321,9 @@ ArchLens/
 │   ├── PHASE_2_IMPLEMENTATION_REPORT.md # Phase 2 benchmark evaluation report
 │   ├── PHASE_3_IMPLEMENTATION_REPORT.md # Phase 3 React Flow implementation report
 │   ├── PHASE_4_IMPLEMENTATION_PLAN.md   # Phase 4 RAG implementation blueprint
-│   ├── benchmark_evaluation_results.json# Empirical benchmark results
+│   ├── PHASE_4_RAG_IMPLEMENTATION.md    # Phase 4 RAG implementation report & guide
+│   ├── benchmark_evaluation_results.json# Empirical rule benchmark results
+│   ├── rag_evaluation_results.json      # Measured Precision@3, Recall@3, MRR results
 │   └── sample_diagrams/          # Sample architecture diagrams (.mmd)
 ├── .env.example                  # Root environment template
 ├── .gitignore                    # Comprehensive repository ignore rules
@@ -354,7 +377,17 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Step 4: Set Up Frontend
+### Step 4: Initialize RAG Knowledge Base (Phase 4)
+```powershell
+cd backend
+# Download BAAI/bge-small-en-v1.5 ONNX weights (first time only)
+.\.venv\Scripts\python.exe download_bge_model.py
+
+# Ingest all 17 curated documents into persistent ChromaDB
+.\.venv\Scripts\python.exe ingest_knowledge.py --force
+```
+
+### Step 5: Set Up Frontend
 ```bash
 cd ../frontend
 npm install
@@ -364,7 +397,7 @@ npm install
 
 ## 15. Environment Variables
 
-ArchLens functions out of the box with default local ports. No external API keys are required for Phase 1–3 functionality.
+ArchLens functions out of the box with default local ports. No external LLM API keys are required for Phases 1–4.
 
 | Variable | Location | Default Value | Description |
 | :--- | :--- | :--- | :--- |
@@ -372,6 +405,12 @@ ArchLens functions out of the box with default local ports. No external API keys
 | `HOST` | `backend/.env` | `127.0.0.1` | Host address for FastAPI backend. |
 | `PORT` | `backend/.env` | `8000` | Port for FastAPI backend. |
 | `CORS_ORIGINS` | `backend/.env` | `http://localhost:3000,http://127.0.0.1:3000` | Allowed CORS origins. |
+| `CHROMA_PERSIST_DIRECTORY` | `backend/.env` | `./.chroma_db` | Local persistent ChromaDB storage directory. |
+| `CHROMA_COLLECTION_NAME` | `backend/.env` | `archlens_knowledge_base` | ChromaDB collection name. |
+| `EMBEDDING_MODEL_NAME` | `backend/.env` | `BAAI/bge-small-en-v1.5` | HuggingFace embedding model (384-d). |
+| `RAG_CHUNK_SIZE` | `backend/.env` | `500` | Target approximate tokens per document chunk. |
+| `RAG_CHUNK_OVERLAP` | `backend/.env` | `80` | Paragraph token overlap window. |
+| `RAG_RELEVANCE_THRESHOLD` | `backend/.env` | `0.45` | Minimum cosine similarity filter threshold. |
 
 ---
 
@@ -444,6 +483,13 @@ Content-Type: application/json
 ```
 **Response (200 OK):** Returns structured `findings`, `statistics`, overall architecture health `score` (0–100), and per-rule `rule_metadata` latency telemetry.
 
+### RAG Knowledge Base Endpoints (Phase 4)
+- `GET /api/rag/health` — Check ChromaDB and `BAAI/bge-small-en-v1.5` embedding readiness.
+- `GET /api/rag/stats` — Retrieve indexed document count, chunk count, and category counts.
+- `POST /api/rag/query` — Semantic search with `query`, `top_k`, `category`, and `min_relevance`.
+- `POST /api/rag/analyze-finding` — Map a deterministic rule finding (`AP-01`..`AP-12`) to supporting cloud guidelines.
+- `POST /api/rag/ingest` — Trigger incremental or `force_refresh=true` knowledge base indexing.
+
 ---
 
 ## 19. Testing & Quality Assurance
@@ -453,7 +499,7 @@ Content-Type: application/json
 cd frontend
 npm test
 ```
-**Results:** `7 passed in ~600ms` (Layout, graph conversion, finding highlighting).
+**Results:** `12 passed in ~760ms` (7 React Flow layout/adapter tests + 5 RAG evidence panel logic tests).
 
 ### Run Frontend Linting & Build
 ```bash
@@ -465,9 +511,20 @@ npm run build   # Production static asset generation via Turbopack
 ### Run Backend Unit Tests
 ```bash
 cd backend
-.venv\Scripts\pytest -v
+.\.venv\Scripts\pytest.exe -v
 ```
-**Results:** `18 passed in 3.62s` (100% pass rate).
+**Results:** `34 passed in 8.10s` (100% pass rate across parser, JSON validator, rule engine, ChromaDB ingestion, embeddings, and RAG API).
+
+### Run RAG Retrieval Evaluation
+```bash
+cd backend
+.\.venv\Scripts\python.exe evaluate_rag_retrieval.py
+```
+**Results (15 Queries, K=3, 80 Indexed Chunks):**
+- **Mean Recall@3:** **1.0000 (100.0%)**
+- **Mean Reciprocal Rank (MRR):** **0.9000**
+- **Top-1 Hit Rate:** **80.0%**
+- **Mean Precision@3:** **0.6000**
 
 ### Run 24-Case Benchmark Evaluation
 ```bash
@@ -504,8 +561,8 @@ To explore the user interface:
   - 10 active rules (AP-01 to AP-12), Pydantic unified finding schema, severity policy, 24-case benchmark evaluation with 100% recall.
 - [x] **Phase 3: Interactive Architecture Visualization** — *Completed*
   - React Flow (`@xyflow/react`) canvas, custom nodes/edges, tiered layout, finding-based highlighting, component inspector drawer, dual-mode studio view.
-- [ ] **Phase 4: RAG Knowledge Base** — *Planned (See [docs/PHASE_4_IMPLEMENTATION_PLAN.md](docs/PHASE_4_IMPLEMENTATION_PLAN.md))*
-  - ChromaDB vector store, Sentence-Transformers embeddings, AWS/Azure pattern ingestion.
+- [x] **Phase 4: RAG Knowledge Base** — *Completed (See [docs/PHASE_4_RAG_IMPLEMENTATION.md](docs/PHASE_4_RAG_IMPLEMENTATION.md))*
+  - 17 curated technical documents, incremental ChromaDB indexing (80 chunks), local `BAAI/bge-small-en-v1.5` (384-d) embeddings, finding-to-evidence grounding, JSON topology normalization, and Next.js Evidence Explorer.
 - [ ] **Phase 5: Multi-Agent Architecture Review Team** — *Planned*
   - LangGraph orchestration, specialized reviewer agents (Security, Scalability, Cost), automated PDF/Markdown report export.
 

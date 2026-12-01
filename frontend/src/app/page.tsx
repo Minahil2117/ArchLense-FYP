@@ -6,8 +6,16 @@ import { MermaidViewer } from "@/components/MermaidViewer";
 import { ArchitectureGraphViewer } from "@/components/flow/ArchitectureGraphViewer";
 import { GraphMetrics } from "@/components/GraphMetrics";
 import { FindingsPanel } from "@/components/FindingsPanel";
-import { analyzeArchitectureDiagram, parseArchitectureDiagram, checkBackendHealth } from "@/lib/api";
-import { AnalyzeResponse, Finding, ArchitectureGraph } from "@/types/architecture";
+import { RAGEvidencePanel } from "@/components/RAGEvidencePanel";
+import {
+  analyzeArchitectureDiagram,
+  parseArchitectureDiagram,
+  analyzeJsonTopology,
+  parseJsonTopology,
+  checkBackendHealth,
+  checkRAGHealth,
+} from "@/lib/api";
+import { AnalyzeResponse, Finding, ArchitectureGraph, RAGHealthResponse } from "@/types/architecture";
 import { BENCHMARK_CASES, BenchmarkCase } from "@/lib/benchmarkCases";
 import {
   Play,
@@ -25,7 +33,9 @@ import {
   Search,
   Filter,
   Zap,
-  Repeat
+  Repeat,
+  BookOpen,
+  Braces
 } from "lucide-react";
 
 export default function HomePage() {
@@ -41,23 +51,62 @@ export default function HomePage() {
   const [highlightedNodes, setHighlightedNodes] = useState<string[]>([]);
   const [parsedGraph, setParsedGraph] = useState<ArchitectureGraph | null>(null);
   const [previewMode, setPreviewMode] = useState<"flow" | "mermaid">("flow");
+  const [inputMode, setInputMode] = useState<"mermaid" | "json">("mermaid");
+  const [jsonCode, setJsonCode] = useState<string>(
+    JSON.stringify(
+      {
+        architecture_id: "JSON-DEMO-01",
+        services: [
+          { id: "gw", name: "API Gateway", type: "gateway" },
+          { id: "order_svc", name: "Order Service", type: "service" },
+          { id: "payment_svc", name: "Payment Service", type: "service" },
+          { id: "shared_db", name: "Shared Postgres DB", type: "database" },
+        ],
+        dependencies: [
+          { source: "gw", target: "order_svc", type: "sync", protocol: "HTTP" },
+          { source: "gw", target: "payment_svc", type: "sync", protocol: "HTTP" },
+          { source: "order_svc", target: "shared_db", type: "database" },
+          { source: "payment_svc", target: "shared_db", type: "database" },
+        ],
+      },
+      null,
+      2
+    )
+  );
+  const [ragHealth, setRagHealth] = useState<RAGHealthResponse | null>(null);
 
-  // Automatically parse Mermaid code to keep interactive React Flow graph fresh
+  // Automatically parse Mermaid or JSON input to keep interactive React Flow graph fresh
   useEffect(() => {
     let isCancelled = false;
 
     const timer = setTimeout(async () => {
-      if (!mermaidCode.trim()) {
-        if (!isCancelled) setParsedGraph(null);
-        return;
-      }
-      try {
-        const res = await parseArchitectureDiagram(mermaidCode);
-        if (res.success && !isCancelled) {
-          setParsedGraph(res.graph);
+      if (inputMode === "mermaid") {
+        if (!mermaidCode.trim()) {
+          if (!isCancelled) setParsedGraph(null);
+          return;
         }
-      } catch {
-        // Silently ignore incomplete syntax while user is typing
+        try {
+          const res = await parseArchitectureDiagram(mermaidCode);
+          if (res.success && !isCancelled) {
+            setParsedGraph(res.graph);
+          }
+        } catch {
+          // Silently ignore incomplete syntax while user is typing
+        }
+      } else {
+        if (!jsonCode.trim()) {
+          if (!isCancelled) setParsedGraph(null);
+          return;
+        }
+        try {
+          const parsedObj = JSON.parse(jsonCode) as Record<string, unknown>;
+          const res = await parseJsonTopology(parsedObj);
+          if (res.success && !isCancelled) {
+            setParsedGraph(res.graph);
+          }
+        } catch {
+          // Silently ignore incomplete JSON while typing
+        }
       }
     }, 350);
 
@@ -65,18 +114,24 @@ export default function HomePage() {
       isCancelled = true;
       clearTimeout(timer);
     };
-  }, [mermaidCode]);
+  }, [mermaidCode, jsonCode, inputMode]);
 
   // Dashboard Filters
   const [domainFilter, setDomainFilter] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  // Check backend health
+  // Check backend health & RAG knowledge base status
   useEffect(() => {
     async function checkHealth() {
       try {
         await checkBackendHealth();
         setBackendOnline(true);
+        try {
+          const ragStatus = await checkRAGHealth();
+          setRagHealth(ragStatus);
+        } catch {
+          // Ignore if RAG health temporarily fails
+        }
       } catch {
         setBackendOnline(false);
       }
@@ -88,6 +143,7 @@ export default function HomePage() {
 
   // Handle Loading a Benchmark Case
   const handleLoadCase = (benchmark: BenchmarkCase, runAnalysisImmediately = false) => {
+    setInputMode("mermaid");
     setSelectedCaseId(benchmark.case_id);
     setMermaidCode(benchmark.mermaid);
     setAnalysisResult(null);
@@ -98,14 +154,14 @@ export default function HomePage() {
 
     if (runAnalysisImmediately) {
       setTimeout(() => {
-        executeAnalysis(benchmark.mermaid);
+        executeAnalysis(benchmark.mermaid, "mermaid");
       }, 100);
     }
   };
 
-  const executeAnalysis = async (codeToAnalyze: string) => {
-    if (!codeToAnalyze.trim()) {
-      setErrorMessage("Mermaid diagram syntax is empty.");
+  const executeAnalysis = async (rawInput: string, mode: "mermaid" | "json" = inputMode) => {
+    if (!rawInput.trim()) {
+      setErrorMessage(mode === "mermaid" ? "Mermaid diagram syntax is empty." : "JSON topology payload is empty.");
       return;
     }
 
@@ -115,10 +171,20 @@ export default function HomePage() {
     setHighlightedNodes([]);
 
     try {
-      const result = await analyzeArchitectureDiagram(codeToAnalyze);
+      let result: AnalyzeResponse;
+      if (mode === "mermaid") {
+        result = await analyzeArchitectureDiagram(rawInput);
+      } else {
+        const jsonObj = JSON.parse(rawInput) as Record<string, unknown>;
+        result = await analyzeJsonTopology(jsonObj);
+      }
       if (result.success) {
         setAnalysisResult(result);
         setParsedGraph(result.graph);
+        if (result.findings.length > 0) {
+          setSelectedFinding(result.findings[0]);
+          setHighlightedNodes(result.findings[0].affected_nodes);
+        }
       } else {
         setErrorMessage(result.error || "Failed to analyze architecture.");
       }
@@ -154,6 +220,7 @@ export default function HomePage() {
             <h2 className="text-sm font-semibold text-white tracking-wide">
               {currentTab === "dashboard" && "SaaS Executive Command Center"}
               {currentTab === "editor" && "Architecture Studio & Real-time Auditor"}
+              {currentTab === "rag_knowledge" && "RAG Knowledge Base & Semantic Retrieval"}
               {currentTab === "history" && "Audit Review Log"}
             </h2>
             <span className="text-slate-600">/</span>
@@ -427,9 +494,38 @@ export default function HomePage() {
               </div>
 
               <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 mr-2">
+                  <button
+                    onClick={() => setInputMode("mermaid")}
+                    className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all flex items-center space-x-1 ${
+                      inputMode === "mermaid"
+                        ? "bg-indigo-600 text-white shadow-sm"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <FileCode className="w-3 h-3" />
+                    <span>Mermaid</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setInputMode("json");
+                      setPreviewMode("flow");
+                    }}
+                    className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all flex items-center space-x-1 ${
+                      inputMode === "json"
+                        ? "bg-indigo-600 text-white shadow-sm"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <Braces className="w-3 h-3" />
+                    <span>JSON Topology</span>
+                  </button>
+                </div>
+
                 <button
                   onClick={() => {
-                    setMermaidCode("");
+                    if (inputMode === "mermaid") setMermaidCode("");
+                    else setJsonCode("");
                     setAnalysisResult(null);
                     setParsedGraph(null);
                     setSelectedFinding(null);
@@ -443,7 +539,7 @@ export default function HomePage() {
                 </button>
 
                 <button
-                  onClick={() => executeAnalysis(mermaidCode)}
+                  onClick={() => executeAnalysis(inputMode === "mermaid" ? mermaidCode : jsonCode, inputMode)}
                   disabled={isAnalyzing}
                   className="flex items-center space-x-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 px-4 py-1.5 rounded-lg shadow-sm disabled:opacity-50 transition-all cursor-pointer"
                 >
@@ -466,20 +562,34 @@ export default function HomePage() {
 
             {/* Split Screen Workspace: Editor Left, Live Preview Right */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Left Column: Mermaid Code Editor */}
+              {/* Left Column: Mermaid or JSON Code Editor */}
               <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col shadow-sm">
                 <div className="px-4 py-2.5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <FileCode className="w-4 h-4 text-indigo-400" />
-                    <span className="text-xs font-semibold text-slate-300">Mermaid Syntax Editor</span>
+                    {inputMode === "mermaid" ? (
+                      <FileCode className="w-4 h-4 text-indigo-400" />
+                    ) : (
+                      <Braces className="w-4 h-4 text-emerald-400" />
+                    )}
+                    <span className="text-xs font-semibold text-slate-300">
+                      {inputMode === "mermaid" ? "Mermaid Syntax Editor" : "Structured JSON Topology Editor"}
+                    </span>
                   </div>
-                  <span className="text-[11px] text-slate-400 font-mono">flowchart LR/TD</span>
+                  <span className="text-[11px] text-slate-400 font-mono">
+                    {inputMode === "mermaid" ? "flowchart LR/TD" : "nodes/edges or services/dependencies"}
+                  </span>
                 </div>
                 <div className="p-4 flex-1">
                   <textarea
-                    value={mermaidCode}
-                    onChange={(e) => setMermaidCode(e.target.value)}
-                    placeholder="Enter Mermaid diagram syntax..."
+                    value={inputMode === "mermaid" ? mermaidCode : jsonCode}
+                    onChange={(e) =>
+                      inputMode === "mermaid" ? setMermaidCode(e.target.value) : setJsonCode(e.target.value)
+                    }
+                    placeholder={
+                      inputMode === "mermaid"
+                        ? "Enter Mermaid diagram syntax..."
+                        : "Enter structured JSON topology..."
+                    }
                     rows={15}
                     className="w-full h-full min-h-[400px] bg-slate-950 border border-slate-800/80 rounded-lg p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500/80 resize-none leading-relaxed"
                   />
@@ -607,19 +717,29 @@ export default function HomePage() {
                   </button>
                 </div>
 
-                {/* Sub-tab 1: Findings */}
+                {/* Sub-tab 1: Findings + Phase 4 RAG Evidence */}
                 {activeResultsSubTab === "findings" && (
-                  <FindingsPanel
-                    findings={analysisResult.findings}
-                    selectedFindingId={selectedFinding?.finding_id}
-                    onSelectFinding={(f) => {
-                      setSelectedFinding(f);
-                      setHighlightedNodes(f ? f.affected_nodes : []);
-                    }}
-                    onSelectNode={(nodeId) => {
-                      setHighlightedNodes([nodeId]);
-                    }}
-                  />
+                  <div className="space-y-6">
+                    <FindingsPanel
+                      findings={analysisResult.findings}
+                      selectedFindingId={selectedFinding?.finding_id}
+                      onSelectFinding={(f) => {
+                        setSelectedFinding(f);
+                        setHighlightedNodes(f ? f.affected_nodes : []);
+                      }}
+                      onSelectNode={(nodeId) => {
+                        setHighlightedNodes([nodeId]);
+                      }}
+                    />
+
+                    <RAGEvidencePanel
+                      selectedFinding={selectedFinding}
+                      onClearFinding={() => {
+                        setSelectedFinding(null);
+                        setHighlightedNodes([]);
+                      }}
+                    />
+                  </div>
                 )}
 
                 {/* Sub-tab 2: Extracted Topology Table */}
@@ -751,6 +871,87 @@ export default function HomePage() {
                 )}
               </div>
             )}
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* TAB 2B: RAG KNOWLEDGE BASE EXPLORER */}
+        {/* ========================================================= */}
+        {currentTab === "rag_knowledge" && (
+          <div className="p-8 space-y-6 max-w-7xl w-full mx-auto">
+            {/* Vector DB Diagnostics Banner */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-5 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-2xl shadow-sm">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider">Vector DB Status</span>
+                  <Database className="w-4 h-4 text-emerald-400" />
+                </div>
+                <div className="text-xl font-bold text-white tracking-tight">
+                  {ragHealth?.status === "healthy" ? "ChromaDB Healthy" : ragHealth?.status || "Connecting..."}
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1 font-mono truncate">
+                  {ragHealth?.chroma_collection || "archlens_knowledge_base"}
+                </p>
+              </div>
+
+              <div className="p-5 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-2xl shadow-sm">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider">Curated Documents</span>
+                  <BookOpen className="w-4 h-4 text-indigo-400" />
+                </div>
+                <div className="text-2xl font-bold text-white tracking-tight">
+                  {ragHealth?.total_documents ?? 0} Docs
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1">AWS, Azure, GCP, OWASP, CNCF</p>
+              </div>
+
+              <div className="p-5 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-2xl shadow-sm">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider">Indexed Vectors</span>
+                  <Layers className="w-4 h-4 text-cyan-400" />
+                </div>
+                <div className="text-2xl font-bold text-white tracking-tight">
+                  {ragHealth?.total_chunks ?? 0} Chunks
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1">Cosine HNSW Indexed</p>
+              </div>
+
+              <div className="p-5 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-2xl shadow-sm">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider">Embedding Model</span>
+                  <Activity className="w-4 h-4 text-amber-400" />
+                </div>
+                <div className="text-sm font-bold text-white tracking-tight font-mono truncate">
+                  {ragHealth?.embedding_model || "BAAI/bge-small-en-v1.5"}
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  {ragHealth?.embedding_dimension ?? 384}-dimensional L2 normalized
+                </p>
+              </div>
+            </div>
+
+            {/* Category Distribution Breakdown */}
+            {ragHealth?.categories && Object.keys(ragHealth.categories).length > 0 && (
+              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-slate-300">Indexed Chunk Distribution:</span>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(ragHealth.categories).map(([cat, count]) => (
+                    <span
+                      key={cat}
+                      className="text-xs px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-mono"
+                    >
+                      {cat}: <strong className="text-indigo-400">{count}</strong>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <RAGEvidencePanel
+              selectedFinding={selectedFinding}
+              onClearFinding={() => setSelectedFinding(null)}
+              standaloneMode={true}
+            />
           </div>
         )}
 

@@ -6,11 +6,12 @@ FastAPI application exposing architecture parsing, deterministic analysis, and g
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .api.routes import router as architecture_router
+from .api.rag_routes import router as rag_router
 
 app = FastAPI(
     title="ArchLens API",
-    version="0.1.0",
-    description="Deterministic and AI-Assisted Cloud-Native Microservices Architecture Reviewer"
+    version="0.4.0",
+    description="AI-Assisted Cloud-Native Microservices Architecture Reviewer with Deterministic Rule Engine and RAG"
 )
 
 # CORS Configuration for local Next.js frontend
@@ -32,12 +33,13 @@ def health_check():
     return {
         "status": "ok",
         "service": "archlens-api",
-        "version": "0.1.0"
+        "version": "0.4.0"
     }
 
 
 # Mount API routes
 app.include_router(architecture_router)
+app.include_router(rag_router)
 
 
 if __name__ == "__main__":

@@ -576,19 +576,3 @@ To explore the user interface:
 
 ---
 
-## 23. Team Members
-
-- **Minahil Fatima** — *Roll No:* UOC-BSCS-F23-022
-- **Maryam Noor** — *Roll No:* UOC-BSCS-F23-014
-- **Sehr Afreen** — *Roll No:* UOC-BSCS-F23-002
-
----
-
-## 24. Academic Project Information
-
-- **Project:** Final Year Project (FYP)
-- **Degree:** Bachelor of Science in Computer Science (BSCS)
-- **Department:** Department of Computer Science & Information Technology
-- **Institution:** The University of Chakwal (UOC), Punjab, Pakistan
-- **Project Supervisor:** Mam Hina Iftikhar
-- **Academic Year:** 2026–2027

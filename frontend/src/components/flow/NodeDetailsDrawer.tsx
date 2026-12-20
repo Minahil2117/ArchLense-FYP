@@ -33,29 +33,36 @@ export function NodeDetailsDrawer({
 }: NodeDetailsDrawerProps) {
   if (!selectedNode && !selectedEdge) return null;
 
-  // Find findings affecting this node
   const relatedFindings = selectedNode
     ? findings.filter((f) =>
         f.affected_nodes.some(
-          (n) => n.toLowerCase() === selectedNode.id.toLowerCase() || n.toLowerCase() === selectedNode.label.toLowerCase()
+          (n) =>
+            n.toLowerCase() === selectedNode.id.toLowerCase() ||
+            n.toLowerCase() === selectedNode.label.toLowerCase()
         )
       )
     : [];
 
   return (
-    <div className="absolute right-4 top-16 bottom-4 w-80 bg-slate-900/95 border border-slate-800 rounded-xl shadow-2xl backdrop-blur-md flex flex-col z-30 overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200">
+    <div
+      role="region"
+      aria-label={selectedNode ? "Component Inspector" : "Relationship Inspector"}
+      className="absolute right-3 top-3 bottom-3 w-[calc(100%-1.5rem)] sm:w-80 bg-white/98 border border-slate-200 rounded-xl shadow-lg backdrop-blur-md flex flex-col z-30 overflow-hidden"
+    >
       {/* Header */}
-      <div className="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+      <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div className="flex items-center gap-2">
-          <Info className="w-4 h-4 text-indigo-400" />
-          <span className="text-xs font-bold text-white uppercase tracking-wider">
+          <Info className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+          <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
             {selectedNode ? "Component Inspector" : "Relationship Inspector"}
           </span>
         </div>
         <button
+          type="button"
           onClick={onClose}
-          className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          className="p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
           title="Close Inspector"
+          aria-label="Close Inspector"
         >
           <X className="w-4 h-4" />
         </button>
@@ -66,31 +73,31 @@ export function NodeDetailsDrawer({
         {selectedNode && (
           <>
             {/* Node Identification */}
-            <div className="space-y-1.5 pb-3 border-b border-slate-800/80">
+            <div className="space-y-1.5 pb-3 border-b border-slate-200">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 uppercase tracking-wider">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase tracking-wider">
                   {selectedNode.type.replace("_", " ")}
                 </span>
-                <span className="text-[10px] font-mono text-slate-400">id: {selectedNode.id}</span>
+                <span className="text-[10px] font-mono text-slate-500">id: {selectedNode.id}</span>
               </div>
-              <h3 className="text-sm font-bold text-white break-words">{selectedNode.label}</h3>
+              <h3 className="text-sm font-bold text-slate-900 break-words">{selectedNode.label}</h3>
             </div>
 
             {/* In / Out Degrees */}
-            <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 bg-slate-950/60 rounded-lg border border-slate-800/80 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px]">
-                  <ArrowDownRight className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-slate-600 text-[11px] font-medium">
+                  <ArrowDownRight className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
                   <span>In-Degree</span>
                 </div>
-                <span className="font-mono font-bold text-white">{selectedNode.inDegree}</span>
+                <span className="font-mono font-bold text-slate-900">{selectedNode.inDegree}</span>
               </div>
-              <div className="p-2.5 bg-slate-950/60 rounded-lg border border-slate-800/80 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px]">
-                  <ArrowUpRight className="w-3.5 h-3.5 text-indigo-400" />
+              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-slate-600 text-[11px] font-medium">
+                  <ArrowUpRight className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
                   <span>Out-Degree</span>
                 </div>
-                <span className="font-mono font-bold text-white">{selectedNode.outDegree}</span>
+                <span className="font-mono font-bold text-slate-900">{selectedNode.outDegree}</span>
               </div>
             </div>
 
@@ -98,8 +105,8 @@ export function NodeDetailsDrawer({
             {relatedFindings.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-rose-300 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                  <span className="text-[11px] font-semibold text-rose-700 flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-rose-600" aria-hidden="true" />
                     Architectural Concerns ({relatedFindings.length})
                   </span>
                 </div>
@@ -107,18 +114,18 @@ export function NodeDetailsDrawer({
                   {relatedFindings.map((rf) => (
                     <div
                       key={rf.finding_id}
-                      className="p-2.5 bg-rose-500/10 border border-rose-500/25 rounded-lg space-y-1"
+                      className="p-2.5 bg-rose-50/70 border border-rose-200 rounded-lg space-y-1"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-rose-300">
+                        <span className="text-[10px] font-mono font-bold text-rose-800">
                           {rf.rule_id}
                         </span>
-                        <span className="text-[9px] uppercase px-1.5 py-0.2 bg-rose-500/20 text-rose-200 rounded">
+                        <span className="text-[9px] uppercase font-semibold px-1.5 py-0.5 bg-rose-100 text-rose-800 border border-rose-200 rounded">
                           {rf.severity}
                         </span>
                       </div>
-                      <p className="text-[11px] font-semibold text-white leading-tight">{rf.title}</p>
-                      <p className="text-[10px] text-slate-300 line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] font-semibold text-slate-900 leading-tight">{rf.title}</p>
+                      <p className="text-[10px] text-slate-700 line-clamp-2 leading-relaxed">
                         {rf.recommendation}
                       </p>
                     </div>
@@ -128,21 +135,22 @@ export function NodeDetailsDrawer({
             )}
 
             {/* Connected Dependencies */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-3 pt-1">
               {/* Incoming Callers */}
               <div>
-                <span className="text-[11px] font-semibold text-slate-300 block mb-1.5">
+                <span className="text-[11px] font-semibold text-slate-700 block mb-1.5">
                   Direct Inbound Callers ({incomingNodes.length}):
                 </span>
                 {incomingNodes.length === 0 ? (
                   <p className="text-[10px] text-slate-500 italic">No inbound callers</p>
                 ) : (
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {incomingNodes.map((caller) => (
                       <button
                         key={caller}
+                        type="button"
                         onClick={() => onSelectNode && onSelectNode(caller)}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-indigo-300 hover:border-indigo-400 transition-colors"
+                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition-colors cursor-pointer"
                       >
                         {caller}
                       </button>
@@ -153,18 +161,19 @@ export function NodeDetailsDrawer({
 
               {/* Outgoing Targets */}
               <div>
-                <span className="text-[11px] font-semibold text-slate-300 block mb-1.5">
+                <span className="text-[11px] font-semibold text-slate-700 block mb-1.5">
                   Direct Downstream Dependencies ({outgoingNodes.length}):
                 </span>
                 {outgoingNodes.length === 0 ? (
                   <p className="text-[10px] text-slate-500 italic">No downstream dependencies</p>
                 ) : (
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {outgoingNodes.map((target) => (
                       <button
                         key={target}
+                        type="button"
                         onClick={() => onSelectNode && onSelectNode(target)}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-emerald-300 hover:border-emerald-400 transition-colors"
+                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer"
                       >
                         {target}
                       </button>
@@ -178,32 +187,34 @@ export function NodeDetailsDrawer({
 
         {selectedEdge && (
           <div className="space-y-3">
-            <div className="space-y-1.5 pb-3 border-b border-slate-800/80">
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 uppercase tracking-wider">
+            <div className="space-y-1.5 pb-3 border-b border-slate-200">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 uppercase tracking-wider">
                 {selectedEdge.communication.replace("_", " ")}
               </span>
-              <div className="flex items-center gap-1.5 font-mono text-white text-xs pt-1">
-                <span className="text-indigo-300">{selectedEdge.source}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
-                <span className="text-emerald-300">{selectedEdge.target}</span>
+              <div className="flex items-center gap-1.5 font-mono text-slate-900 text-xs pt-1.5 flex-wrap">
+                <span className="font-semibold text-indigo-700">{selectedEdge.source}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                <span className="font-semibold text-emerald-700">{selectedEdge.target}</span>
               </div>
             </div>
 
-            <div className="space-y-2 bg-slate-950/60 p-3 rounded-lg border border-slate-800/80 font-mono text-[11px]">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Communication Mode:</span>
-                <span className="text-white font-sans capitalize">{selectedEdge.communication.replace("_", " ")}</span>
+            <div className="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono text-[11px]">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500 font-sans">Communication Mode:</span>
+                <span className="text-slate-900 font-sans font-medium capitalize">
+                  {selectedEdge.communication.replace("_", " ")}
+                </span>
               </div>
               {selectedEdge.protocol && (
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Protocol:</span>
-                  <span className="text-white">{selectedEdge.protocol}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500 font-sans">Protocol:</span>
+                  <span className="text-slate-900 font-medium">{selectedEdge.protocol}</span>
                 </div>
               )}
               {selectedEdge.label && (
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Edge Label:</span>
-                  <span className="text-white">{selectedEdge.label}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500 font-sans">Edge Label:</span>
+                  <span className="text-slate-900 font-medium">{selectedEdge.label}</span>
                 </div>
               )}
             </div>
@@ -212,11 +223,12 @@ export function NodeDetailsDrawer({
       </div>
 
       {/* Footer */}
-      <div className="p-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between">
+      <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
         <span className="text-[10px] text-slate-500">Click canvas to deselect</span>
         <button
+          type="button"
           onClick={onClose}
-          className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+          className="px-3 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
         >
           Close
         </button>

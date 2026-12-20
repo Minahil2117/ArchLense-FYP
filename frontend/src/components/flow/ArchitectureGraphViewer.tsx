@@ -7,6 +7,7 @@ import {
   Controls,
   MiniMap,
   Background,
+  BackgroundVariant,
   useNodesState,
   useEdgesState,
   useReactFlow,
@@ -58,20 +59,20 @@ function miniMapNodeColor(node: CustomNodeType): string {
   const type = (node.data as ArchitectureNodeData)?.type as NodeType;
   switch (type) {
     case "database":
-      return "#10b981"; // emerald
+      return "#059669"; // emerald-600
     case "api_gateway":
-      return "#a855f7"; // purple
+      return "#9333ea"; // purple-600
     case "cache":
-      return "#f59e0b"; // amber
+      return "#d97706"; // amber-600
     case "message_broker":
-      return "#06b6d4"; // cyan
+      return "#0891b2"; // cyan-600
     case "client":
-      return "#38bdf8"; // sky
+      return "#0284c7"; // sky-600
     case "external_service":
-      return "#f43f5e"; // rose
+      return "#e11d48"; // rose-600
     case "service":
     default:
-      return "#6366f1"; // indigo
+      return "#4f46e5"; // indigo-600
   }
 }
 
@@ -88,11 +89,8 @@ function InnerGraphViewer({
   const [direction, setDirection] = useState<"LR" | "TB">("LR");
   const [selectedNodeData, setSelectedNodeData] = useState<ArchitectureNodeData | null>(null);
   const [selectedEdgeData, setSelectedEdgeData] = useState<ArchitectureEdgeData | null>(null);
-
-  // Store user-dragged positions so dragging doesn't reset on highlight toggling
   const [userPositions, setUserPositions] = useState<Map<string, { x: number; y: number }>>(new Map());
 
-  // Build mapping of finding rule IDs per node
   const findingLabelsMap = useMemo(() => {
     const map = new Map<string, string[]>();
     findings.forEach((f) => {
@@ -107,7 +105,6 @@ function InnerGraphViewer({
     return map;
   }, [findings]);
 
-  // Convert graph to React Flow format
   const initialConversion = useMemo(() => {
     return convertArchitectureGraphToReactFlow({
       graph,
@@ -122,13 +119,11 @@ function InnerGraphViewer({
   const [nodes, setNodes, onNodesChange] = useNodesState<CustomNodeType>(initialConversion.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<CustomEdgeType>(initialConversion.edges);
 
-  // Sync state when conversion changes
   useEffect(() => {
     setNodes(initialConversion.nodes);
     setEdges(initialConversion.edges);
   }, [initialConversion, setNodes, setEdges]);
 
-  // Track position changes when user drags nodes
   const handleNodesChange: OnNodesChange<CustomNodeType> = useCallback(
     (changes) => {
       onNodesChange(changes);
@@ -147,12 +142,10 @@ function InnerGraphViewer({
     [onNodesChange]
   );
 
-  // Auto fit view on graph change or highlighted nodes change
   useEffect(() => {
     if (nodes.length > 0) {
       const timer = setTimeout(() => {
         if (highlightedNodeIds.length > 0) {
-          // Focus affected nodes
           const targetNodes = nodes.filter((n) =>
             highlightedNodeIds.some(
               (id) => id.toLowerCase().trim() === n.id.toLowerCase().trim()
@@ -161,19 +154,18 @@ function InnerGraphViewer({
           if (targetNodes.length > 0) {
             fitView({
               nodes: targetNodes,
-              padding: 0.35,
-              duration: 500,
+              padding: 0.4,
+              duration: 450,
             });
             return;
           }
         }
-        fitView({ padding: 0.2, duration: 400 });
+        fitView({ padding: 0.26, duration: 350 });
       }, 100);
       return () => clearTimeout(timer);
     }
   }, [graph, highlightedNodeIds, fitView, nodes]);
 
-  // Handle node selection
   const handleNodeClick: NodeMouseHandler = useCallback(
     (_, node) => {
       const archNode = node.data as ArchitectureNodeData;
@@ -186,20 +178,17 @@ function InnerGraphViewer({
     [onSelectNode]
   );
 
-  // Handle edge selection
   const handleEdgeClick: EdgeMouseHandler = useCallback((_, edge) => {
     const archEdge = edge.data as ArchitectureEdgeData;
     setSelectedEdgeData(archEdge);
     setSelectedNodeData(null);
   }, []);
 
-  // Handle pane click to deselect
   const handlePaneClick = useCallback(() => {
     setSelectedNodeData(null);
     setSelectedEdgeData(null);
   }, []);
 
-  // Reset layout to auto-calculated coordinates
   const handleResetLayout = useCallback(() => {
     setUserPositions(new Map());
     const fresh = convertArchitectureGraphToReactFlow({
@@ -212,11 +201,10 @@ function InnerGraphViewer({
     setNodes(fresh.nodes);
     setEdges(fresh.edges);
     setTimeout(() => {
-      fitView({ padding: 0.2, duration: 400 });
+      fitView({ padding: 0.26, duration: 350 });
     }, 50);
   }, [graph, highlightedNodeIds, selectedNodeData?.id, direction, findingLabelsMap, fitView, setNodes, setEdges]);
 
-  // Calculate incoming and outgoing connections for inspector drawer
   const { incomingNodes, outgoingNodes } = useMemo(() => {
     if (!selectedNodeData || !graph || !graph.edges) {
       return { incomingNodes: [], outgoingNodes: [] };
@@ -236,7 +224,6 @@ function InnerGraphViewer({
     return { incomingNodes: incoming, outgoingNodes: outgoing };
   }, [selectedNodeData, graph]);
 
-  // Toggle layout orientation (LR vs TB)
   const toggleDirection = useCallback(() => {
     setUserPositions(new Map());
     setDirection((prev) => (prev === "LR" ? "TB" : "LR"));
@@ -244,43 +231,45 @@ function InnerGraphViewer({
 
   if (!graph || !graph.nodes || graph.nodes.length === 0) {
     return (
-      <div className="w-full h-full min-h-[420px] bg-slate-950/40 rounded-xl border border-slate-800 p-8 flex flex-col justify-center items-center text-center">
-        <div className="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-indigo-400 mb-3 shadow-sm">
-          <Layers className="w-6 h-6" />
+      <div className="w-full h-full min-h-[480px] bg-slate-50 rounded-xl border border-slate-200 p-8 flex flex-col justify-center items-center text-center">
+        <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-indigo-600 mb-3 shadow-xs">
+          <Layers className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h4 className="text-sm font-bold text-white">No Architecture Topology Loaded</h4>
-        <p className="text-xs text-slate-400 max-w-sm mt-1 leading-relaxed">
-          Select a benchmark scenario from the dropdown above or enter Mermaid syntax to render an interactive architecture diagram.
+        <h4 className="text-sm font-bold text-slate-900">No Architecture Topology Loaded</h4>
+        <p className="text-xs text-slate-600 max-w-sm mt-1 leading-relaxed">
+          Select a benchmark scenario from the selector above or enter Mermaid / JSON syntax to render an interactive diagram.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full min-h-[480px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative shadow-inner flex flex-col">
+    <div className="w-full h-full min-h-[520px] bg-slate-50 rounded-xl border border-slate-200 overflow-hidden relative flex flex-col">
       {/* Top Action Toolbar */}
-      <div className="h-10 px-3.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between text-xs z-10 select-none">
-        {/* Left: Graph Metrics Badge */}
-        <div className="flex items-center space-x-2">
-          <span className="text-[11px] font-mono text-indigo-300 font-medium bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded">
-            {nodes.length} Components
+      <div className="min-h-10 px-3 py-1.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs z-10 select-none">
+        {/* Left: Graph Metrics Badges */}
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] font-mono text-indigo-700 font-semibold bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">
+            {nodes.length} Nodes
           </span>
-          <span className="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">
-            {edges.length} Relationships
+          <span className="text-[11px] font-mono text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+            {edges.length} Edges
           </span>
         </div>
 
         {/* Center: Active Finding Banner if highlighted */}
         {selectedFinding && (
-          <div className="hidden sm:flex items-center space-x-2 text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 animate-in fade-in">
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-            <span className="font-semibold">{selectedFinding.rule_id}:</span>
-            <span className="truncate max-w-[200px]">{selectedFinding.title}</span>
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800">
+            <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0" aria-hidden="true" />
+            <span className="font-mono font-bold">{selectedFinding.rule_id}:</span>
+            <span className="truncate max-w-[130px] font-medium">{selectedFinding.title}</span>
             {onClearHighlight && (
               <button
+                type="button"
                 onClick={onClearHighlight}
-                className="ml-1 p-0.5 hover:bg-rose-500/20 rounded text-rose-200"
+                className="ml-0.5 p-0.5 hover:bg-rose-200/70 rounded text-rose-700 cursor-pointer"
                 title="Clear Highlighting"
+                aria-label="Clear Highlighting"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -289,50 +278,50 @@ function InnerGraphViewer({
         )}
 
         {/* Right: View Controls */}
-        <div className="flex items-center space-x-1">
-          {/* Orientation Toggle */}
+        <div className="flex items-center gap-1">
           <button
+            type="button"
             onClick={toggleDirection}
-            className="flex items-center space-x-1 px-2 py-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            title={`Toggle Layout: Currently ${direction === "LR" ? "Left-to-Right" : "Top-to-Bottom"}`}
+            className="flex items-center gap-1 px-1.5 py-1 rounded-md border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 transition-colors cursor-pointer"
+            title={`Toggle Layout Direction: Currently ${direction === "LR" ? "Left-to-Right" : "Top-to-Bottom"}`}
           >
             {direction === "LR" ? (
-              <ArrowRightLeft className="w-3.5 h-3.5" />
+              <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
             ) : (
-              <ArrowUpDown className="w-3.5 h-3.5" />
+              <ArrowUpDown className="w-3.5 h-3.5" aria-hidden="true" />
             )}
-            <span className="text-[10px] font-mono">{direction}</span>
+            <span className="text-[10px] font-mono font-semibold">{direction}</span>
           </button>
 
-          {/* Reset Layout */}
           <button
+            type="button"
             onClick={handleResetLayout}
-            className="flex items-center space-x-1 px-2 py-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            title="Reset to Calculated Hierarchy"
+            className="flex items-center gap-1 px-1.5 py-1 rounded-md border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 transition-colors cursor-pointer"
+            title="Reset Node Layout"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="text-[10px]">Reset</span>
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="text-[11px] font-medium">Reset</span>
           </button>
 
-          {/* Fit View */}
           <button
-            onClick={() => fitView({ padding: 0.2, duration: 400 })}
-            className="flex items-center space-x-1 px-2 py-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            title="Fit Diagram in Viewport"
+            type="button"
+            onClick={() => fitView({ padding: 0.26, duration: 350 })}
+            className="flex items-center gap-1 px-1.5 py-1 rounded-md border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 transition-colors cursor-pointer"
+            title="Fit Diagram to Viewport"
           >
-            <Maximize2 className="w-3.5 h-3.5" />
-            <span className="text-[10px]">Fit</span>
+            <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="text-[11px] font-medium">Fit</span>
           </button>
 
-          {/* Clear Highlighting button */}
           {highlightedNodeIds.length > 0 && onClearHighlight && (
             <button
+              type="button"
               onClick={onClearHighlight}
-              className="flex items-center space-x-1 px-2 py-1 rounded bg-rose-500/20 border border-rose-500/30 text-rose-300 hover:bg-rose-500/30 transition-colors"
-              title="Clear active finding highlight"
+              className="flex items-center gap-1 px-2 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer font-medium"
+              title="Clear active highlight"
             >
-              <X className="w-3.5 h-3.5" />
-              <span className="text-[10px]">Clear Highlight</span>
+              <X className="w-3 h-3" aria-hidden="true" />
+              <span className="text-[11px]">Clear</span>
             </button>
           )}
         </div>
@@ -351,29 +340,47 @@ function InnerGraphViewer({
           onEdgeClick={handleEdgeClick}
           onPaneClick={handlePaneClick}
           fitView
+          fitViewOptions={{ padding: 0.26 }}
           minZoom={0.2}
           maxZoom={2.5}
           proOptions={{ hideAttribution: true }}
-          className="bg-slate-950"
+          className="!bg-[#F8FAFC]"
         >
-          <Background color="#1e293b" gap={20} size={1} />
+          <Background variant={BackgroundVariant.Dots} color="#cbd5e1" gap={20} size={1.25} />
           <Controls
-            className="!bg-slate-900 !border !border-slate-800 !rounded-lg !shadow-xl !fill-slate-300 [&>button]:!bg-slate-900 [&>button]:!border-slate-800 [&>button:hover]:!bg-slate-800"
+            className="!bg-white !border !border-slate-200 !rounded-lg !shadow-sm"
             showInteractive={false}
           />
           <MiniMap
-            className="!bg-slate-950/90 !border !border-slate-800 !rounded-lg overflow-hidden !shadow-lg"
+            style={{ width: 132, height: 84 }}
+            className="!bg-white/95 !border !border-slate-200 !rounded-lg overflow-hidden !shadow-xs"
             nodeColor={miniMapNodeColor}
-            maskColor="rgba(15, 23, 42, 0.75)"
+            maskColor="rgba(241, 245, 249, 0.72)"
             zoomable
             pannable
           />
 
-          {/* Instructions Overlay Helper */}
+          {/* Instructions & Edge Legend */}
           <Panel position="bottom-left" className="m-3">
-            <div className="px-2.5 py-1.5 rounded-md bg-slate-900/80 border border-slate-800/80 backdrop-blur-md text-[10px] text-slate-400 select-none shadow-sm flex items-center gap-2">
-              <Sparkles className="w-3 h-3 text-indigo-400" />
-              <span>Drag nodes to reposition • Click to inspect • Click finding to highlight</span>
+            <div className="px-3 py-1.5 rounded-lg bg-white/95 border border-slate-200 backdrop-blur-sm text-[10px] text-slate-600 select-none shadow-xs flex flex-wrap items-center gap-3">
+              <span className="flex items-center gap-1.5 font-medium text-slate-700">
+                <Sparkles className="w-3 h-3 text-indigo-600" aria-hidden="true" />
+                Drag nodes • Click node/edge to inspect
+              </span>
+              <span className="hidden md:flex items-center gap-2 border-l border-slate-200 pl-2.5 text-[10px] text-slate-500">
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2.5 h-0.5 bg-indigo-600 inline-block" /> Sync
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2.5 h-0.5 bg-emerald-600 inline-block" /> DB
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2.5 h-0.5 border-t border-dashed border-sky-600 inline-block" /> Async
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2.5 h-0.5 bg-rose-600 inline-block" /> Finding
+                </span>
+              </span>
             </div>
           </Panel>
         </ReactFlow>

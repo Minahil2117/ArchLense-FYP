@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { AlertTriangle, FileCode } from "lucide-react";
 
 interface MermaidViewerProps {
   code: string;
@@ -26,9 +27,9 @@ export function MermaidViewer({ code, highlightedNodes = [] }: MermaidViewerProp
         const mermaid = (await import("mermaid")).default;
         mermaid.initialize({
           startOnLoad: false,
-          theme: "neutral",
+          theme: "default",
           securityLevel: "loose",
-          fontFamily: "Inter, ui-sans-serif, system-ui",
+          fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui",
           flowchart: {
             curve: "basis",
             htmlLabels: true,
@@ -75,7 +76,6 @@ export function MermaidViewer({ code, highlightedNodes = [] }: MermaidViewerProp
 
     if (!highlightedNodes || highlightedNodes.length === 0) return;
 
-    // Normalize highlighted node IDs to lowercase
     const normalizedTargets = highlightedNodes.map((n) => n.toLowerCase().trim());
 
     allSvgNodes.forEach((node) => {
@@ -91,10 +91,10 @@ export function MermaidViewer({ code, highlightedNodes = [] }: MermaidViewerProp
       );
 
       if (isMatch) {
-        el.style.filter = "drop-shadow(0 0 8px rgba(244, 63, 94, 0.75))";
+        el.style.filter = "drop-shadow(0 0 6px rgba(225, 29, 72, 0.35))";
         const shape = el.querySelector("rect, circle, polygon, path") as HTMLElement | null;
         if (shape) {
-          shape.style.stroke = "#f43f5e";
+          shape.style.stroke = "#e11d48";
           shape.style.strokeWidth = "3px";
         }
       }
@@ -102,11 +102,14 @@ export function MermaidViewer({ code, highlightedNodes = [] }: MermaidViewerProp
   }, [svgContent, highlightedNodes]);
 
   return (
-    <div className="w-full h-full min-h-[380px] bg-slate-950/40 rounded-xl border border-slate-800 p-4 flex flex-col justify-center items-center overflow-auto relative">
+    <div className="w-full h-full min-h-[480px] bg-slate-50 rounded-xl border border-slate-200 p-5 flex flex-col justify-center items-center overflow-auto relative">
       {renderError ? (
-        <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-300 text-xs max-w-md text-center">
-          <p className="font-semibold mb-1">Diagram Preview Warning</p>
-          <p className="text-slate-400 font-mono text-[11px] break-words">{renderError}</p>
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-xs max-w-md text-center space-y-1.5">
+          <div className="flex items-center justify-center gap-1.5 font-semibold text-amber-800">
+            <AlertTriangle className="w-4 h-4 text-amber-600" />
+            <span>Diagram Preview Warning</span>
+          </div>
+          <p className="text-slate-700 font-mono text-[11px] break-words">{renderError}</p>
         </div>
       ) : svgContent ? (
         <div
@@ -115,7 +118,10 @@ export function MermaidViewer({ code, highlightedNodes = [] }: MermaidViewerProp
           dangerouslySetInnerHTML={{ __html: svgContent }}
         />
       ) : (
-        <div className="text-slate-400 text-xs">Enter Mermaid syntax to preview architecture</div>
+        <div className="flex flex-col items-center gap-2 text-slate-500 text-xs">
+          <FileCode className="w-6 h-6 text-slate-400" />
+          <span>Enter Mermaid syntax to preview architecture</span>
+        </div>
       )}
     </div>
   );

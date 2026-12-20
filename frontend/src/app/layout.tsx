@@ -13,8 +13,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ArchLens — Microservices Architecture Reviewer",
-  description: "AI-Assisted Cloud-Native Microservices Architecture Reviewer Using Multi-Agent Orchestration and RAG",
+  title: "ArchLens — AI-Assisted Microservices Architecture Reviewer",
+  description:
+    "Enterprise cloud-native microservices architecture reviewer combining deterministic graph rules, interactive React Flow topology inspection, and ChromaDB RAG evidence retrieval.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
@@ -27,7 +37,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">{children}</body>
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+        {children}
+      </body>
     </html>
   );
 }

@@ -5,12 +5,14 @@ import { Finding } from "@/types/architecture";
 import {
   AlertTriangle,
   AlertOctagon,
+  Info,
   CheckCircle2,
   ArrowRight,
   Search,
   X,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Layers,
 } from "lucide-react";
 
 interface FindingsPanelProps {
@@ -26,14 +28,12 @@ export function FindingsPanel({
   onSelectFinding,
   onSelectNode,
 }: FindingsPanelProps) {
-  // Filter States
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedSeverity, setSelectedSeverity] = useState<string>("All");
   const [selectedStatus, setSelectedStatus] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [expandedEvidence, setExpandedEvidence] = useState<Record<string, boolean>>({});
 
-  // Severity counts
   const severityCounts = useMemo(() => {
     const counts = { Critical: 0, High: 0, Medium: 0, Low: 0 };
     findings.forEach((f) => {
@@ -45,7 +45,6 @@ export function FindingsPanel({
     return counts;
   }, [findings]);
 
-  // Filtered findings
   const filteredFindings = useMemo(() => {
     return findings.filter((f) => {
       const matchesCategory =
@@ -87,13 +86,13 @@ export function FindingsPanel({
 
   if (findings.length === 0) {
     return (
-      <div className="p-8 bg-slate-900/60 border border-emerald-500/30 rounded-2xl text-center flex flex-col items-center">
-        <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-3 shadow-inner">
-          <CheckCircle2 className="w-6 h-6" />
+      <div className="p-8 bg-white border border-emerald-200 rounded-xl text-center flex flex-col items-center shadow-2xs">
+        <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-3">
+          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h4 className="text-base font-bold text-white">Clean Architecture Baseline</h4>
-        <p className="text-xs text-slate-400 max-w-lg mt-1 leading-relaxed">
-          Zero anti-patterns or architectural risks were detected by the deterministic rule engine (AP-01 through AP-12). All microservices conform to isolated boundaries and single-responsibility principles.
+        <h4 className="text-base font-bold text-slate-900">Clean Architecture Baseline</h4>
+        <p className="text-xs text-slate-600 max-w-lg mt-1 leading-relaxed">
+          Zero anti-patterns or architectural risks were detected by the deterministic rule engine (AP-01 through AP-12). All analyzed services conform to isolated boundaries and single-responsibility constraints.
         </p>
       </div>
     );
@@ -101,58 +100,61 @@ export function FindingsPanel({
 
   return (
     <div className="space-y-4">
-      {/* Top Filter & Metrics Bar */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
-        {/* Severity Metrics Summary Badges */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      {/* Top Filter & Severity Summary Card */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3.5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-200">
+            <span className="text-xs font-bold text-slate-900">
               Findings Overview ({findings.length} total)
             </span>
             {hasActiveFilters && (
-              <span className="text-[11px] text-indigo-400 font-mono bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+              <span className="text-[11px] text-indigo-700 font-mono font-medium bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
                 {filteredFindings.length} showing
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-medium">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             <button
+              type="button"
               onClick={() => setSelectedSeverity(selectedSeverity === "Critical" ? "All" : "Critical")}
-              className={`px-2.5 py-1 rounded-md text-[11px] border transition-all ${
+              className={`px-2.5 py-1 rounded-md text-[11px] border transition-colors cursor-pointer ${
                 selectedSeverity === "Critical"
-                  ? "bg-rose-500 text-white border-rose-400"
-                  : "bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20"
+                  ? "bg-rose-600 text-white border-rose-600"
+                  : "bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100"
               }`}
             >
               {severityCounts.Critical} Critical
             </button>
             <button
+              type="button"
               onClick={() => setSelectedSeverity(selectedSeverity === "High" ? "All" : "High")}
-              className={`px-2.5 py-1 rounded-md text-[11px] border transition-all ${
+              className={`px-2.5 py-1 rounded-md text-[11px] border transition-colors cursor-pointer ${
                 selectedSeverity === "High"
-                  ? "bg-amber-500 text-white border-amber-400"
-                  : "bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20"
+                  ? "bg-amber-600 text-white border-amber-600"
+                  : "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
               }`}
             >
               {severityCounts.High} High
             </button>
             <button
+              type="button"
               onClick={() => setSelectedSeverity(selectedSeverity === "Medium" ? "All" : "Medium")}
-              className={`px-2.5 py-1 rounded-md text-[11px] border transition-all ${
+              className={`px-2.5 py-1 rounded-md text-[11px] border transition-colors cursor-pointer ${
                 selectedSeverity === "Medium"
-                  ? "bg-blue-500 text-white border-blue-400"
-                  : "bg-blue-500/10 text-blue-300 border-blue-500/30 hover:bg-blue-500/20"
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100"
               }`}
             >
               {severityCounts.Medium} Medium
             </button>
             <button
+              type="button"
               onClick={() => setSelectedSeverity(selectedSeverity === "Low" ? "All" : "Low")}
-              className={`px-2.5 py-1 rounded-md text-[11px] border transition-all ${
+              className={`px-2.5 py-1 rounded-md text-[11px] border transition-colors cursor-pointer ${
                 selectedSeverity === "Low"
-                  ? "bg-slate-700 text-white border-slate-600"
-                  : "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700/60"
+                  ? "bg-slate-700 text-white border-slate-700"
+                  : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
               }`}
             >
               {severityCounts.Low} Low
@@ -161,55 +163,51 @@ export function FindingsPanel({
         </div>
 
         {/* Filter Controls Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
-          {/* Search Query */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search findings or nodes..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              aria-label="Search findings or nodes"
+              className="w-full bg-white border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600"
             />
           </div>
 
-          {/* Category Dropdown */}
-          <div>
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-            >
-              <option value="All">All Categories</option>
-              <option value="Security">Security</option>
-              <option value="Scalability">Scalability</option>
-              <option value="Cost & Maintenance">Cost & Maintenance</option>
-              <option value="Reliability">Reliability</option>
-              <option value="Architecture">Architecture</option>
-            </select>
-          </div>
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            aria-label="Filter by category"
+            className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600"
+          >
+            <option value="All">All Categories</option>
+            <option value="Security">Security</option>
+            <option value="Scalability">Scalability</option>
+            <option value="Cost & Maintenance">Cost & Maintenance</option>
+            <option value="Reliability">Reliability</option>
+            <option value="Architecture">Architecture</option>
+          </select>
 
-          {/* Status Dropdown */}
-          <div>
-            <select
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-            >
-              <option value="All">All Statuses</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="potential">Potential</option>
-              <option value="not_evidenced">Not Evidenced</option>
-            </select>
-          </div>
+          <select
+            value={selectedStatus}
+            onChange={(e) => setSelectedStatus(e.target.value)}
+            aria-label="Filter by status"
+            className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600"
+          >
+            <option value="All">All Statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="potential">Potential</option>
+            <option value="not_evidenced">Not Evidenced</option>
+          </select>
 
-          {/* Severity Dropdown or Reset Button */}
           <div className="flex items-center gap-2">
             <select
               value={selectedSeverity}
               onChange={(e) => setSelectedSeverity(e.target.value)}
-              className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+              aria-label="Filter by severity"
+              className="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600"
             >
               <option value="All">All Severities</option>
               <option value="Critical">Critical</option>
@@ -220,9 +218,11 @@ export function FindingsPanel({
 
             {hasActiveFilters && (
               <button
+                type="button"
                 onClick={resetFilters}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 transition-colors cursor-pointer"
                 title="Reset Filters"
+                aria-label="Reset Filters"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -231,53 +231,61 @@ export function FindingsPanel({
         </div>
       </div>
 
-      {/* No Matches Found Fallback */}
+      {/* No Matches Fallback */}
       {filteredFindings.length === 0 && (
-        <div className="p-8 bg-slate-900/40 border border-slate-800 rounded-xl text-center">
-          <p className="text-xs text-slate-400">No architectural findings match the selected filters.</p>
+        <div className="p-8 bg-white border border-slate-200 rounded-xl text-center shadow-2xs">
+          <p className="text-xs text-slate-600">No architectural findings match the selected filters.</p>
           <button
+            type="button"
             onClick={resetFilters}
-            className="mt-2 text-xs text-indigo-400 hover:text-indigo-300 underline font-medium"
+            className="mt-2 text-xs text-indigo-600 hover:text-indigo-800 underline font-semibold cursor-pointer"
           >
             Clear all filters
           </button>
         </div>
       )}
 
-      {/* Findings List */}
-      <div className="space-y-3">
+      {/* Findings Cards */}
+      <div className="space-y-3.5">
         {filteredFindings.map((f) => {
           const isSelected = selectedFindingId === f.finding_id;
-          const isCritical = f.severity.toLowerCase() === "critical";
-          const isHigh = f.severity.toLowerCase() === "high";
-          const isMedium = f.severity.toLowerCase() === "medium";
+          const sevLower = f.severity.toLowerCase();
+          const isCritical = sevLower === "critical";
+          const isHigh = sevLower === "high";
+          const isMedium = sevLower === "medium";
+          const isInfo = sevLower === "info";
 
-          // Severity style
           const severityBadge = isCritical
-            ? "bg-rose-500/20 text-rose-300 border-rose-500/30"
+            ? "bg-rose-50 text-rose-800 border-rose-200"
             : isHigh
-            ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
+            ? "bg-amber-50 text-amber-800 border-amber-200"
             : isMedium
-            ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
-            : "bg-slate-700/30 text-slate-300 border-slate-700";
+            ? "bg-blue-50 text-blue-800 border-blue-200"
+            : "bg-slate-100 text-slate-700 border-slate-300";
 
-          // Category badge style & icon
+          const leftAccent = isCritical
+            ? "border-l-4 border-l-rose-500"
+            : isHigh
+            ? "border-l-4 border-l-amber-500"
+            : isMedium
+            ? "border-l-4 border-l-blue-500"
+            : "border-l-4 border-l-slate-400";
+
           const categoryStyle =
             f.category === "Security"
-              ? "text-rose-400 bg-rose-500/10 border-rose-500/20"
+              ? "text-rose-700 bg-rose-50 border-rose-200"
               : f.category === "Scalability"
-              ? "text-blue-400 bg-blue-500/10 border-blue-500/20"
+              ? "text-blue-700 bg-blue-50 border-blue-200"
               : f.category === "Cost & Maintenance"
-              ? "text-amber-400 bg-amber-500/10 border-amber-500/20"
-              : "text-purple-400 bg-purple-500/10 border-purple-500/20";
+              ? "text-amber-800 bg-amber-50 border-amber-200"
+              : "text-indigo-700 bg-indigo-50 border-indigo-200";
 
-          // Status badge style
           const statusBadge =
             f.status === "confirmed"
-              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
               : f.status === "potential"
-              ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-              : "bg-slate-800 text-slate-400 border-slate-700";
+              ? "bg-amber-50 text-amber-800 border-amber-200"
+              : "bg-slate-100 text-slate-700 border-slate-300";
 
           const isEvidenceExpanded = !!expandedEvidence[f.finding_id];
 
@@ -287,65 +295,71 @@ export function FindingsPanel({
               onClick={() => {
                 if (onSelectFinding) onSelectFinding(isSelected ? null : f);
               }}
-              className={`p-5 bg-slate-900 border rounded-xl transition-all shadow-sm cursor-pointer ${
+              className={`p-5 bg-white border rounded-xl transition-all shadow-2xs cursor-pointer ${leftAccent} ${
                 isSelected
-                  ? "border-indigo-500 ring-2 ring-indigo-500/20 bg-slate-900/95"
-                  : "border-slate-800 hover:border-slate-700"
+                  ? "border-indigo-500 ring-2 ring-indigo-600/15 bg-indigo-50/15 shadow-sm"
+                  : "border-slate-200 hover:border-slate-300 hover:shadow-xs"
               }`}
             >
               {/* Header Badges */}
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {/* Rule ID */}
-                  <span className="text-[11px] font-mono font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+                  <span className="text-[11px] font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
                     {f.rule_id}
                   </span>
 
-                  {/* Category */}
-                  <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${categoryStyle}`}>
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${categoryStyle}`}>
                     {f.category}
                   </span>
 
-                  {/* Severity */}
-                  <span className={`text-[11px] font-semibold uppercase px-2 py-0.5 rounded border ${severityBadge}`}>
+                  <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded border ${severityBadge}`}>
                     {f.severity}
                   </span>
 
-                  {/* Status */}
                   <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border ${statusBadge}`}>
                     {f.status.replace("_", " ")}
                   </span>
+
+                  {isSelected && (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-600 text-white inline-flex items-center gap-1">
+                      <Layers className="w-2.5 h-2.5" aria-hidden="true" />
+                      Highlighted on Canvas
+                    </span>
+                  )}
                 </div>
 
                 <span className="text-[10px] font-mono text-slate-500">{f.finding_id}</span>
               </div>
 
               {/* Title & Description */}
-              <h4 className="text-sm font-bold text-white mb-1.5 flex items-center gap-2">
+              <h4 className="text-sm font-bold text-slate-900 mb-1.5 flex items-center gap-2">
                 {isCritical ? (
-                  <AlertOctagon className="w-4 h-4 text-rose-400 shrink-0" />
+                  <AlertOctagon className="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true" />
+                ) : isInfo ? (
+                  <Info className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
                 )}
-                {f.title}
+                <span>{f.title}</span>
               </h4>
-              <p className="text-xs text-slate-300 leading-relaxed mb-3">
+              <p className="text-xs text-slate-700 leading-relaxed mb-3">
                 {f.description || f.summary}
               </p>
 
               {/* Affected Nodes Pills */}
               {f.affected_nodes && f.affected_nodes.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                  <span className="text-[11px] text-slate-400 font-medium mr-1">Affected Nodes:</span>
+                  <span className="text-[11px] text-slate-600 font-semibold mr-1">Affected Components:</span>
                   {f.affected_nodes.map((node) => (
                     <button
                       key={node}
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (onSelectNode) onSelectNode(node);
                       }}
-                      className="text-[11px] font-mono text-indigo-300 bg-indigo-950/40 border border-indigo-500/30 hover:border-indigo-400 px-2 py-0.5 rounded transition-colors"
-                      title="Click to inspect component"
+                      className="text-[11px] font-mono font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300 px-2 py-0.5 rounded transition-colors cursor-pointer"
+                      title="Click to inspect and highlight component"
                     >
                       {node}
                     </button>
@@ -353,17 +367,18 @@ export function FindingsPanel({
                 </div>
               )}
 
-              {/* Structured Evidence Block */}
+              {/* Empirical Graph Evidence */}
               {f.evidence && Object.keys(f.evidence).length > 0 && (
                 <div
-                  className="bg-slate-950/70 rounded-lg p-3 border border-slate-800/80 mb-3 text-xs"
+                  className="bg-slate-50 rounded-lg p-3 border border-slate-200 mb-3 text-xs"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-slate-400 font-medium text-[11px]">Empirical Graph Evidence:</span>
+                    <span className="text-slate-700 font-semibold text-[11px]">Empirical Graph Evidence</span>
                     <button
+                      type="button"
                       onClick={() => toggleEvidence(f.finding_id)}
-                      className="text-[10px] text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
+                      className="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer"
                     >
                       {isEvidenceExpanded ? (
                         <>Hide JSON <ChevronUp className="w-3 h-3" /></>
@@ -373,12 +388,11 @@ export function FindingsPanel({
                     </button>
                   </div>
 
-                  {/* Formatted Key-Value Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 font-mono text-[11px]">
                     {Object.entries(f.evidence).map(([key, val]) => (
-                      <div key={key} className="flex items-baseline space-x-1.5 truncate">
+                      <div key={key} className="flex items-baseline gap-1.5 truncate">
                         <span className="text-slate-500 shrink-0">{key.replace(/_/g, " ")}:</span>
-                        <span className="text-slate-300 truncate">
+                        <span className="text-slate-800 font-medium truncate">
                           {Array.isArray(val)
                             ? val.join(", ")
                             : typeof val === "object" && val !== null
@@ -389,9 +403,8 @@ export function FindingsPanel({
                     ))}
                   </div>
 
-                  {/* Collapsible Raw JSON */}
                   {isEvidenceExpanded && (
-                    <pre className="mt-2.5 p-2 bg-slate-950 border border-slate-800 rounded text-[10px] text-slate-400 font-mono overflow-x-auto">
+                    <pre className="mt-2.5 p-2.5 bg-white border border-slate-200 rounded text-[10px] text-slate-700 font-mono overflow-x-auto">
                       {JSON.stringify(f.evidence, null, 2)}
                     </pre>
                   )}
@@ -399,11 +412,11 @@ export function FindingsPanel({
               )}
 
               {/* Actionable Remediation */}
-              <div className="flex items-start gap-2 text-xs bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-3 text-indigo-200">
-                <ArrowRight className="w-4 h-4 text-indigo-400 mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 text-xs bg-indigo-50/70 border border-indigo-200 rounded-lg p-3 text-slate-800">
+                <ArrowRight className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
-                  <span className="font-semibold text-indigo-300">Actionable Remediation: </span>
-                  <span className="leading-relaxed">{f.recommendation}</span>
+                  <span className="font-semibold text-indigo-800">Actionable Remediation: </span>
+                  <span className="leading-relaxed text-slate-700">{f.recommendation}</span>
                 </div>
               </div>
             </div>

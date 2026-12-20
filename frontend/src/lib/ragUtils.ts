@@ -28,18 +28,18 @@ export function formatSimilarityPercentage(score: number): number {
 
 export function getOrgBadgeClass(org: string): string {
   const o = org.toLowerCase();
-  if (o.includes("aws")) return "bg-amber-500/10 text-amber-300 border-amber-500/30";
-  if (o.includes("azure")) return "bg-blue-500/10 text-blue-300 border-blue-500/30";
-  if (o.includes("google")) return "bg-emerald-500/10 text-emerald-300 border-emerald-500/30";
-  if (o.includes("owasp")) return "bg-rose-500/10 text-rose-300 border-rose-500/30";
-  if (o.includes("cncf") || o.includes("kubernetes")) return "bg-cyan-500/10 text-cyan-300 border-cyan-500/30";
-  return "bg-indigo-500/10 text-indigo-300 border-indigo-500/30";
+  if (o.includes("aws")) return "bg-amber-50 text-amber-800 border-amber-200";
+  if (o.includes("azure")) return "bg-blue-50 text-blue-800 border-blue-200";
+  if (o.includes("google")) return "bg-emerald-50 text-emerald-800 border-emerald-200";
+  if (o.includes("owasp")) return "bg-rose-50 text-rose-800 border-rose-200";
+  if (o.includes("cncf") || o.includes("kubernetes")) return "bg-cyan-50 text-cyan-800 border-cyan-200";
+  return "bg-indigo-50 text-indigo-700 border-indigo-200";
 }
 
 export function getScoreBadgeClass(scorePct: number): string {
-  if (scorePct >= 75) return "text-emerald-300 bg-emerald-500/15 border-emerald-500/30";
-  if (scorePct >= 50) return "text-indigo-300 bg-indigo-500/15 border-indigo-500/30";
-  return "text-amber-300 bg-amber-500/15 border-amber-500/30";
+  if (scorePct >= 75) return "text-emerald-800 bg-emerald-50 border-emerald-200";
+  if (scorePct >= 50) return "text-indigo-700 bg-indigo-50 border-indigo-200";
+  return "text-amber-800 bg-amber-50 border-amber-200";
 }
 
 export function buildEmptyStateMessage(selectedFinding?: Finding | null, searchQuery?: string): {

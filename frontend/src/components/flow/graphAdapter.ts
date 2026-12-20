@@ -82,9 +82,7 @@ export function convertArchitectureGraphToReactFlow({
   const autoPositions = calculateArchitectureLayout(validNodes, validEdges, layoutOptions);
 
   // 5. Build normalized highlight set
-  const normalizedHighlightSet = new Set<string>(
-    highlightedNodeIds.map(normalizeId)
-  );
+  const normalizedHighlightSet = new Set<string>(highlightedNodeIds.map(normalizeId));
   const isHighlightModeActive = normalizedHighlightSet.size > 0;
 
   // 6. Map nodes to React Flow nodes
@@ -123,7 +121,7 @@ export function convertArchitectureGraphToReactFlow({
     };
   });
 
-  // 7. Map edges to React Flow edges
+  // 7. Map edges to React Flow edges with light-canvas high-contrast strokes
   const rfEdges: CustomEdgeType[] = validEdges.map((e, index) => {
     const edgeId = `edge-${e.source}-${e.target}-${index}`;
     const srcHighlighted = normalizedHighlightSet.has(normalizeId(e.source));
@@ -137,15 +135,14 @@ export function convertArchitectureGraphToReactFlow({
     const isAsync = e.communication === "async_message";
     const isDb = e.communication === "database_access";
 
-    // Dynamic stroke color based on communication & highlight state
-    let strokeColor = "#6366f1"; // default indigo
-    if (isDb) strokeColor = "#10b981"; // emerald for db
-    if (isAsync) strokeColor = "#06b6d4"; // cyan for broker/async
+    let strokeColor = "#4f46e5"; // indigo-600 for sync calls
+    if (isDb) strokeColor = "#059669"; // emerald-600 for database access
+    if (isAsync) strokeColor = "#0284c7"; // sky-600 for async messaging
 
     if (highlightState === "highlighted") {
-      strokeColor = "#f43f5e"; // rose-500 for affected
+      strokeColor = "#e11d48"; // rose-600 for finding-affected connections
     } else if (highlightState === "dimmed") {
-      strokeColor = "#334155"; // slate-700
+      strokeColor = "#94a3b8"; // slate-400 subtle dimmed edge on light canvas
     }
 
     const edgeData: ArchitectureEdgeData = {
@@ -167,16 +164,16 @@ export function convertArchitectureGraphToReactFlow({
       animated: isAsync || highlightState === "highlighted",
       style: {
         stroke: strokeColor,
-        strokeWidth: highlightState === "highlighted" ? 3 : 1.8,
+        strokeWidth: highlightState === "highlighted" ? 2.8 : 1.75,
         strokeDasharray: isAsync ? "5 5" : undefined,
-        opacity: highlightState === "dimmed" ? 0.25 : 1,
-        transition: "all 0.3s ease",
+        opacity: highlightState === "dimmed" ? 0.35 : 0.95,
+        transition: "all 0.2s ease",
       },
       markerEnd: {
         type: MarkerType.ArrowClosed,
         color: strokeColor,
-        width: 14,
-        height: 14,
+        width: 15,
+        height: 15,
       },
     };
   });

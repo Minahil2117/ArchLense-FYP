@@ -35,7 +35,6 @@ export const CustomArchitectureEdge = memo(function CustomArchitectureEdge({
   const isDimmed = data?.highlightState === "dimmed";
   const commType = data?.communication || "sync_http";
 
-  // Label to display
   let badgeText = data?.label || "";
   if (!badgeText) {
     if (commType === "async_message") badgeText = "async";
@@ -44,18 +43,18 @@ export const CustomArchitectureEdge = memo(function CustomArchitectureEdge({
     else if (commType === "sync_http") badgeText = "HTTP";
   }
 
-  // Label badge styling
-  let badgeStyle = "bg-slate-900 border-slate-700 text-slate-300";
+  let badgeStyle = "bg-white border-slate-300 text-slate-700";
   if (isHighlighted) {
-    badgeStyle = "bg-rose-950 border-rose-500 text-rose-200 ring-1 ring-rose-500";
+    badgeStyle = "bg-rose-50 border-rose-400 text-rose-800 font-semibold ring-1 ring-rose-300";
+  } else if (selected) {
+    badgeStyle = "bg-indigo-50 border-indigo-500 text-indigo-800 font-semibold ring-1 ring-indigo-300";
   } else if (commType === "async_message") {
-    badgeStyle = "bg-cyan-950/80 border-cyan-500/40 text-cyan-300";
+    badgeStyle = "bg-sky-50 border-sky-300 text-sky-800";
   } else if (commType === "database_access") {
-    badgeStyle = "bg-emerald-950/80 border-emerald-500/40 text-emerald-300";
+    badgeStyle = "bg-emerald-50 border-emerald-300 text-emerald-800";
   }
 
-  // Opacity for dimmed edges
-  const containerOpacity = isDimmed ? "opacity-25" : "opacity-100";
+  const containerOpacity = isDimmed ? "opacity-35" : "opacity-100";
 
   return (
     <>
@@ -65,7 +64,7 @@ export const CustomArchitectureEdge = memo(function CustomArchitectureEdge({
         markerEnd={markerEnd}
         style={{
           ...style,
-          strokeWidth: isHighlighted ? 3 : selected ? 2.5 : 1.8,
+          strokeWidth: isHighlighted ? 2.8 : selected ? 2.4 : 1.75,
         }}
       />
       {badgeText && (
@@ -76,7 +75,7 @@ export const CustomArchitectureEdge = memo(function CustomArchitectureEdge({
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: "all",
             }}
-            className={`px-2 py-0.5 rounded-full border text-[9px] font-mono tracking-tight font-medium shadow-sm transition-all select-none ${badgeStyle} ${containerOpacity}`}
+            className={`px-2 py-0.5 rounded-full border text-[9px] font-mono tracking-tight font-medium shadow-2xs transition-all select-none cursor-pointer ${badgeStyle} ${containerOpacity}`}
             title={`Communication: ${commType}${data?.protocol ? ` (${data.protocol})` : ""}`}
           >
             {badgeText}
